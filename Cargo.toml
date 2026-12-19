@@ -1,0 +1,49 @@
+[package]
+name = "rust-opaque-ffi"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92"
+authors = ["einhornimmond <info@einhornimmond.de>"]
+description = "opaque-ke behind a C interface and as a WebAssembly client: password login (OPAQUE, RFC 9807) in which the server never sees the password"
+license = "Apache-2.0"
+repository = "https://github.com/gradido/rust-opaque-ffi"
+publish = false
+
+[lib]
+name = "rust_opaque_ffi"
+# staticlib is what gets localized into rust_opaque_ffi.o (scripts/localize.sh), cdylib is the
+# WebAssembly client (scripts/wasm.sh), rlib is what the Rust tests link.
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[dependencies]
+# Pinned exactly: what these compute is what every stored record was made with, so a version is
+# raised deliberately, with the tests green -- never by a lockfile update.
+opaque-ke = { version = "=4.0.1", default-features = false, features = ["ristretto255"] }
+argon2 = { version = "=0.5.3", default-features = false, features = ["alloc", "zeroize"] }
+sha2 = { version = "0.10", default-features = false }
+zeroize = { version = "1", default-features = false, features = ["alloc"] }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+getrandom = "0.2"
+
+[profile.release]
+# panic must stay "unwind": a panic has to come back through the boundary as ROPQ_ERR_PANIC, not
+# end the host.
+lto = "fat"
+codegen-units = 1
+opt-level = 3
+panic = "unwind"
+strip = true
+
+# The browser client: small, except for argon2, which is nearly all of the time a login takes.
+[profile.wasm]
+inherits = "release"
+opt-level = "z"
+panic = "abort"
+
+[profile.wasm.package.argon2]
+opt-level = 3
+
+[profile.test]
+# argon2 unoptimized would make the tests crawl.
+opt-level = 2

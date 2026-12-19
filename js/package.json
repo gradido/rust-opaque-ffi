@@ -1,0 +1,15 @@
+{
+  "name": "rust-opaque-ffi-client",
+  "version": "0.0.0-set-by-scripts-wasm-sh",
+  "description": "The browser's half of OPAQUE (RFC 9807), from github.com/gradido/rust-opaque-ffi",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./opaque_client.d.ts",
+      "default": "./opaque_client.js"
+    },
+    "./opaque_client.wasm": "./opaque_client.wasm"
+  }
+}

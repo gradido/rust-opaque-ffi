@@ -1,0 +1,29 @@
+# Everything a pull request can break, on one machine: the tests, the object as a C caller links it,
+# and the browser client against the native server. The other platforms are tested by prebuild.yml
+# before a release.
+name: test
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7
+      # rust-toolchain.toml pins the compiler; this installs exactly that one.
+      - run: rustup show
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo clippy --locked --lib --target wasm32-unknown-unknown -- -D warnings
+      - run: cargo test --locked
+      - run: scripts/localize.sh
+      - run: scripts/c-smoke.sh
+      - run: scripts/wasm.sh
+      - run: node --test tests/js/client.test.mjs
