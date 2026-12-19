@@ -1,0 +1,11 @@
+# Advisories that do not reach this module, each with the reason. scripts/audit.sh still fails on
+# every other one. Both are fixed by the dependencies of opaque-ke 5: remove them with that upgrade.
+[advisories]
+ignore = [
+    # crypto-bigint 0.5.5, timing. Only the NIST curves compute with it; with ristretto255 not one of
+    # its functions is linked, neither natively nor in WebAssembly (checked in unoptimized builds).
+    "RUSTSEC-2026-0387",
+    # curve25519-dalek 4.1.3, wrong results on AVX-512. This version compiles that backend with a
+    # nightly compiler only; rust-toolchain.toml pins a stable one.
+    "RUSTSEC-2026-0620",
+]

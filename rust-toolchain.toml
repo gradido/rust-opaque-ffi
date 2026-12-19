@@ -1,0 +1,6 @@
+[toolchain]
+# Not older than 1.92: 1.85 compiles argon2 to WebAssembly that takes 1.4 times as long.
+channel = "1.92.0"
+components = ["clippy", "rustfmt"]
+# scripts/wasm.sh, the browser client
+targets = ["wasm32-unknown-unknown"]
